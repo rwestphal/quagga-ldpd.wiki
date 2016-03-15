@@ -2,9 +2,7 @@
 
 This project is a full featured port of the OpenBSD ldpd(8) daemon to the Quagga routing suite.
 
-As of now only the LDP signaling is implemented in Quagga. In other words, the received label mappings are not installed in the LFIB (kernel). Work is being done to implement basic MPLS functionality in zebra to overcome this limitation.
-
-Linux and OpenBSD are the main targets of this port, since they are the only OSes that have built-in MPLS support in the kernel (OpenBSD since version 4.4 and Linux since version 4.1).
+Linux and OpenBSD are the main targets of this port, since they are the only OSes that have built-in MPLS support in the kernel (OpenBSD since version 4.4 and Linux since version 4.1). However, currently only the LDP signaling is implemented in Quagga. In other words, the received label mappings are not installed in the LFIB (kernel). Work is being done to implement basic MPLS functionality in zebra to overcome this limitation.
 
 ## Supported standards
 
