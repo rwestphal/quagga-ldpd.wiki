@@ -73,13 +73,12 @@ l2vpn ENG type vpls
  bridge br0
  member interface eth0
  !
- member pseudowire mpw1
-  neighbor lsr-id 3.3.3.3
-  pw-id 100
- !
- !
  member pseudowire mpw0
   neighbor lsr-id 1.1.1.1
+  pw-id 100
+ !
+ member pseudowire mpw1
+  neighbor lsr-id 3.3.3.3
   pw-id 100
  !
 !
@@ -149,7 +148,6 @@ l2vpn ENG type vpls
  member pseudowire mpw0
   neighbor lsr-id 1.1.1.1
   pw-id 100
- !
  !
  member pseudowire mpw1
   neighbor lsr-id 4.4.4.4
