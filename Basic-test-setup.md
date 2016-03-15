@@ -284,7 +284,9 @@ mpls ldp
 </pre>
 
 ## Verification - Control Plane
-Verify that all the required neighbor sessions were established:
+Verify that all the required adjacencies and neighborships sessions were established:
+
+**Linux**
 <pre>
 linux# show mpls ldp afi-all discovery 
 AF   ID              Type     Source           Holdtime
@@ -299,6 +301,7 @@ ipv6 2.2.2.2         OPERATIONAL 2:2:2::2        04:24:41
 ipv6 3.3.3.3         OPERATIONAL 3:3:3::3        04:25:42
 </pre>
 
+**OpenBSD**
 <pre>
 openbsd# show mpls ldp afi-all discovery
 AF   ID              Type     Source           Holdtime
@@ -313,6 +316,7 @@ ipv6 2.2.2.2         OPERATIONAL 2:2:2::2        04:20:17
 ipv6 4.4.4.4         OPERATIONAL 4:4:4::4        04:20:33
 </pre>
 
+**IOS-XR**
 <pre>
 RP/0/0/CPU0:ios#show mpls ldp afi-all discovery 
 Tue Mar 15 18:35:07.779 UTC
@@ -397,6 +401,115 @@ Peer LDP Identifier: 4.4.4.4:0
       fe80::a00:27ff:feb4:d39d      fe80::a00:27ff:fec7:b94       
       fe80::a00:27ff:fec7:7bf0      fe80::5048:bbff:fe90:790      
       fe80::c802:86ff:fe97:7045     fe80::f873:b6ff:fe74:5356
+</pre>
+
+In Linux and OpenBSD, verify that there's a remote label for each PE address:
+
+**Linux**
+<pre>
+1.1.1.1/32
+        Local binding: label: 20
+        Remote bindings:
+            Peer                Label
+            -----------------   ---------
+            1.1.1.1             imp-null
+            2.2.2.2             24000
+            3.3.3.3             20
+2.2.2.2/32
+        Local binding: label: 21
+        Remote bindings:
+            Peer                Label
+            -----------------   ---------
+            1.1.1.1             18
+            2.2.2.2             imp-null
+            3.3.3.3             21
+3.3.3.3/32
+        Local binding: label: 22
+        Remote bindings:
+            Peer                Label
+            -----------------   ---------
+            1.1.1.1             21
+            2.2.2.2             24003
+            3.3.3.3             imp-null
+4.4.4.4/32
+        Local binding: label: imp-null
+        Remote bindings:
+            Peer                Label
+            -----------------   ---------
+            1.1.1.1             22
+            2.2.2.2             24001
+            3.3.3.3             22
+10.0.1.0/24
+        Local binding: label: 23
+        Remote bindings:
+            Peer                Label
+            -----------------   ---------
+            1.1.1.1             imp-null
+            2.2.2.2             imp-null
+            3.3.3.3             23
+10.0.2.0/24
+        Local binding: label: 24
+        Remote bindings:
+            Peer                Label
+            -----------------   ---------
+            1.1.1.1             20
+            2.2.2.2             imp-null
+            3.3.3.3             imp-null
+10.0.3.0/24
+        Local binding: label: imp-null
+        Remote bindings:
+            Peer                Label
+            -----------------   ---------
+            1.1.1.1             19
+            2.2.2.2             imp-null
+            3.3.3.3             24
+10.0.4.0/24
+        Local binding: label: imp-null
+        Remote bindings:
+            Peer                Label
+            -----------------   ---------
+            1.1.1.1             23
+            2.2.2.2             24002
+            3.3.3.3             imp-null
+2:2:2::2/128
+        Local binding: label: 18
+        Remote bindings:
+            Peer                Label
+            -----------------   ---------
+            2.2.2.2             imp-null
+            3.3.3.3             18
+3:3:3::3/128
+        Local binding: label: 19
+        Remote bindings:
+            Peer                Label
+            -----------------   ---------
+            2.2.2.2             24007
+4:4:4::4/128
+        Local binding: label: imp-null
+        Remote bindings:
+            Peer                Label
+            -----------------   ---------
+            2.2.2.2             24006
+            3.3.3.3             19
+2001:db8:2::/64
+        Local binding: label: -
+        Remote bindings:
+            Peer                Label
+            -----------------   ---------
+            2.2.2.2             imp-null
+            3.3.3.3             imp-null
+2001:db8:3::/64
+        Local binding: label: imp-null
+        Remote bindings:
+            Peer                Label
+            -----------------   ---------
+            2.2.2.2             imp-null
+2001:db8:4::/64
+        Local binding: label: imp-null
+        Remote bindings:
+            Peer                Label
+            -----------------   ---------
+            3.3.3.3             imp-null
 </pre>
 
 ## Verification - Data Plane
