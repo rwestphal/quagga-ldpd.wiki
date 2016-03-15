@@ -13,26 +13,28 @@ TODO
 #### Linux
 XXX
 <pre>
-sysctl -w net.ipv4.ip_forward=1 
-sysctl -w net.ipv4.conf.all.rp_filter=0
-sysctl -w net.ipv6.conf.all.forwarding=1
-ip link add name lo1 type dummy
-ip link set dev lo1 up
-ip addr add 4.4.4.4/32 dev lo1
-ip -6 addr add 4:4:4::4/128 dev lo1
-ip link set dev eth1 up
-ip addr add 10.0.4.4/24 dev eth1
-ip -6 addr add 2001:db8:4::4/64 dev eth1
-ip link set dev eth2 up
-ip addr add 10.0.3.4/24 dev eth2
-ip -6 addr add 2001:db8:3::4/64 dev eth2
-ip link add name mpw0 type dummy
-ip link set dev mpw0 up
-ip link add name mpw1 type dummy
-ip link set dev mpw1 up
-# static routes
-ip -6 route add 2:2:2::2/128 via 2001:db8:3::2
-ip -6 route add 3:3:3::3/128 via 2001:db8:4::3
+# # enable IPv4/v6 forwarding
+# sysctl -w net.ipv4.ip_forward=1 
+# sysctl -w net.ipv4.conf.all.rp_filter=0
+# sysctl -w net.ipv6.conf.all.forwarding=1
+
+# ip link add name lo1 type dummy
+# ip link set dev lo1 up
+# ip addr add 4.4.4.4/32 dev lo1
+# ip -6 addr add 4:4:4::4/128 dev lo1
+# ip link set dev eth1 up
+# ip addr add 10.0.4.4/24 dev eth1
+# ip -6 addr add 2001:db8:4::4/64 dev eth1
+# ip link set dev eth2 up
+# ip addr add 10.0.3.4/24 dev eth2
+# ip -6 addr add 2001:db8:3::4/64 dev eth2
+# ip link add name mpw0 type dummy
+# ip link set dev mpw0 up
+# ip link add name mpw1 type dummy
+# ip link set dev mpw1 up
+# # static routes
+# ip -6 route add 2:2:2::2/128 via 2001:db8:3::2
+# ip -6 route add 3:3:3::3/128 via 2001:db8:4::3
 </pre>
 
 Edit /etc/quagga/ospfd.conf:
@@ -53,7 +55,6 @@ mpls ldp
  !
  address-family ipv4
   discovery transport-address 4.4.4.4
-  label local advertise explicit-null
   !
   interface eth2
   !
@@ -86,26 +87,27 @@ l2vpn ENG type vpls
 #### OpenBSD
 XXX
 <pre>
-sysctl net.inet.ip.forwarding=1
-sysctl net.inet6.ip6.forwarding=1
-ifconfig lo1 alias 3.3.3.3 netmask 255.255.255.255
-ifconfig lo1 inet6 3:3:3::3/128
-ifconfig em2 10.0.2.3/24 mpls
-ifconfig em2 inet6 2001:db8:2::3/64
-ifconfig em3 10.0.4.3/24 mpls
-ifconfig em3 inet6 2001:db8:4::3/64
-ifconfig em1 up
-ifconfig bridge0 create
-ifconfig bridge0 up
-ifconfig mpw0 create
-ifconfig mpw0 up
-ifconfig mpw1 create
-ifconfig mpw1 up
-ifconfig bridge0 add em1
-ifconfig bridge0 add mpw0
-# static ipv6 routes 
-route -n add 4:4:4::4/128 2001:db8:4::4
-route -n add 2:2:2::2/128 2001:db8:2::2
+# # enable IPv4/v6 forwarding
+# sysctl net.inet.ip.forwarding=1
+# sysctl net.inet6.ip6.forwarding=1
+# ifconfig lo1 alias 3.3.3.3 netmask 255.255.255.255
+# ifconfig lo1 inet6 3:3:3::3/128
+# ifconfig em2 10.0.2.3/24 mpls
+# ifconfig em2 inet6 2001:db8:2::3/64
+# ifconfig em3 10.0.4.3/24 mpls
+# ifconfig em3 inet6 2001:db8:4::3/64
+# ifconfig em1 up
+# ifconfig bridge0 create
+# ifconfig bridge0 up
+# ifconfig mpw0 create
+# ifconfig mpw0 up
+# ifconfig mpw1 create
+# ifconfig mpw1 up
+# ifconfig bridge0 add em1
+# ifconfig bridge0 add mpw0
+# # static ipv6 routes 
+# route -n add 4:4:4::4/128 2001:db8:4::4
+# route -n add 2:2:2::2/128 2001:db8:2::2
 </pre>
 
 Edit /etc/quagga/ospfd.conf:
@@ -282,7 +284,120 @@ mpls ldp
 </pre>
 
 ## Verification - Control Plane
-TODO
+Verify that all the required neighbor sessions were established:
+<pre>
+linux# show mpls ldp afi-all discovery 
+AF   ID              Type     Source           Holdtime
+ipv4 1.1.1.1         Targeted 1.1.1.1                45
+ipv6 2.2.2.2         Link     eth2                   15
+ipv6 3.3.3.3         Link     eth1                   15
+#
+linux# show mpls ldp afi-all neighbor 
+AF   ID              State       Remote Address    Uptime
+ipv4 1.1.1.1         OPERATIONAL 1.1.1.1         00:01:25
+ipv6 2.2.2.2         OPERATIONAL 2:2:2::2        04:24:41
+ipv6 3.3.3.3         OPERATIONAL 3:3:3::3        04:25:42
+</pre>
+
+<pre>
+openbsd# show mpls ldp afi-all discovery
+AF   ID              Type     Source           Holdtime
+ipv4 1.1.1.1         Targeted 1.1.1.1                45
+ipv6 2.2.2.2         Link     em2                    15
+ipv6 4.4.4.4         Link     em3                    15
+#
+openbsd# show mpls ldp afi-all neighbor
+AF   ID              State       Remote Address    Uptime
+ipv4 1.1.1.1         OPERATIONAL 1.1.1.1         04:46:52
+ipv6 2.2.2.2         OPERATIONAL 2:2:2::2        04:20:17
+ipv6 4.4.4.4         OPERATIONAL 4:4:4::4        04:20:33
+</pre>
+
+<pre>
+RP/0/0/CPU0:ios#show mpls ldp afi-all discovery 
+Tue Mar 15 18:35:07.779 UTC
+
+Local LDP Identifier: 2.2.2.2:0
+Discovery Sources:
+  Interfaces:
+    GigabitEthernet0/0/0/0 : xmit/recv
+      VRF: 'default' (0x60000000)
+      LDP Id: 1.1.1.1:0, Transport address: 1.1.1.1
+          Hold time: 15 sec (local:15 sec, peer:15 sec)
+
+    GigabitEthernet0/0/0/1 : xmit/recv
+      VRF: 'default' (0x60000000)
+      LDP Id: 3.3.3.3:0, Transport address: 3.3.3.3
+          Hold time: 15 sec (local:15 sec, peer:15 sec)
+
+      LDP Id: 3.3.3.3:0, Transport address: 3:3:3::3
+          Hold time: 15 sec (local:15 sec, peer:15 sec)
+
+    GigabitEthernet0/0/0/2 : xmit/recv
+      VRF: 'default' (0x60000000)
+      LDP Id: 4.4.4.4:0, Transport address: 4.4.4.4
+          Hold time: 15 sec (local:15 sec, peer:15 sec)
+
+      LDP Id: 4.4.4.4:0, Transport address: 4:4:4::4
+          Hold time: 15 sec (local:15 sec, peer:15 sec)
+RP/0/0/CPU0:ios#
+RP/0/0/CPU0:ios#show mpls ldp neighbor 
+Tue Mar 15 18:33:24.026 UTC
+
+Peer LDP Identifier: 1.1.1.1:0
+  TCP connection: 1.1.1.1:646 - 2.2.2.2:55520
+  Graceful Restart: No
+  Session Holdtime: 180 sec
+  State: Oper; Msgs sent/rcvd: 435/421; Downstream-Unsolicited
+  Up time: 05:56:19
+  LDP Discovery Sources:
+    IPv4: (1)
+      GigabitEthernet0/0/0/0
+    IPv6: (0)
+  Addresses bound to this peer:
+    IPv4: (2)
+      1.1.1.1        10.0.1.1       
+    IPv6: (0)
+
+Peer LDP Identifier: 3.3.3.3:0
+  TCP connection: 3:3:3::3:9107 - 2:2:2::2:646; MD5 on
+  Graceful Restart: No
+  Session Holdtime: 180 sec
+  State: Oper; Msgs sent/rcvd: 317/288; Downstream-Unsolicited
+  Up time: 04:26:03
+  LDP Discovery Sources:
+    IPv4: (1)
+      GigabitEthernet0/0/0/1
+    IPv6: (1)
+      GigabitEthernet0/0/0/1
+  Addresses bound to this peer:
+    IPv4: (4)
+      3.3.3.3        10.0.2.3       10.0.4.3       192.168.1.101  
+    IPv6: (6)
+      3:3:3::3       2001:db8:2::3  2001:db8:4::3  fe80::1        
+      fe80::a00:27ff:fe05:860b      fe80::a00:27ff:fed4:5238      
+
+Peer LDP Identifier: 4.4.4.4:0
+  TCP connection: 4:4:4::4:38630 - 2:2:2::2:646; MD5 on
+  Graceful Restart: No
+  Session Holdtime: 180 sec
+  State: Oper; Msgs sent/rcvd: 322/289; Downstream-Unsolicited
+  Up time: 04:25:18
+  LDP Discovery Sources:
+    IPv4: (1)
+      GigabitEthernet0/0/0/2
+    IPv6: (1)
+      GigabitEthernet0/0/0/2
+  Addresses bound to this peer:
+    IPv4: (4)
+      4.4.4.4        10.0.3.4       10.0.4.4       192.168.1.104  
+    IPv6: (10)
+      4:4:4::4       2001:db8:3::4  
+      2001:db8:3:0:a00:27ff:fec7:7bf0              2001:db8:4::4  
+      fe80::a00:27ff:feb4:d39d      fe80::a00:27ff:fec7:b94       
+      fe80::a00:27ff:fec7:7bf0      fe80::5048:bbff:fe90:790      
+      fe80::c802:86ff:fe97:7045     fe80::f873:b6ff:fe74:5356
+</pre>
 
 ## Verification - Data Plane
 TODO
