@@ -69,7 +69,7 @@ mpls ldp
   !
  !
 !
-l2vpn a type vpls
+l2vpn ENG type vpls
  bridge br0
  member interface eth0
  !
