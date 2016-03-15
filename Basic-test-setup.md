@@ -13,7 +13,85 @@ TODO
 #### Linux
 
 #### OpenBSD
+The first step is to set up the interfaces:
+* A loopback interface is required for the targeted neighbors;
+* A bridge(4) interface is required for each VPLS;
+* A mpw(4) interface is required for each pseudowire;
+* All the local and mpw(4) interfaces should be attached to the VPLS's bridge(4) interface.
+<pre>
+sysctl net.inet.ip.forwarding=1
+sysctl net.inet6.ip6.forwarding=1
 
+ifconfig lo1 alias 3.3.3.3 netmask 255.255.255.255
+ifconfig lo1 inet6 3:3:3::3/128
+ifconfig em2 10.0.2.3/24 mpls
+ifconfig em2 inet6 2001:db8:2::3/64
+ifconfig em3 10.0.4.3/24 mpls
+ifconfig em3 inet6 2001:db8:4::3/64
+ifconfig em1 up
+ifconfig bridge0 create
+ifconfig bridge0 up
+ifconfig mpw0 create
+ifconfig mpw0 up
+ifconfig mpw1 create
+ifconfig mpw1 up
+ifconfig bridge0 add em1
+ifconfig bridge0 add mpw0
+# static ipv6 routes 
+route -n add 4:4:4::4/128 2001:db8:4::4
+route -n add 2:2:2::2/128 2001:db8:2::2
+</pre>
+
+Edit /etc/quagga/ospfd.conf:
+<pre>
+!
+router ospf
+ network 10.0.2.3/24 area 0
+ network 10.0.4.3/24 area 0
+ network 3.3.3.3/32 area 0
+!
+</pre>
+
+Edit /etc/quagga/ldpd.conf:
+<pre>
+!
+mpls ldp
+ dual-stack cisco-interop
+ neighbor 2.2.2.2 password opensourcerouting
+ neighbor 4.4.4.4 password opensourcerouting
+ !
+ address-family ipv4
+  discovery transport-address 3.3.3.3
+  !
+  interface em3
+  !
+  interface em2
+  !
+ !
+ address-family ipv6
+  discovery transport-address 3:3:3::3
+  !
+  interface em3
+  !
+  interface em2
+  !
+ !
+!
+l2vpn ENG type vpls
+ bridge br0
+ member interface eth0
+ !
+ member pseudowire mpw0
+  neighbor lsr-id 1.1.1.1
+  pw-id 100
+ !
+ !
+ member pseudowire mpw1
+  neighbor lsr-id 4.4.4.4
+  pw-id 100
+ !
+!
+</pre>
 
 #### Cisco routers
 CE1 (IOS):
@@ -113,8 +191,8 @@ router ospf 1
 mpls ldp
  router-id 2.2.2.2
  neighbor
-  3.3.3.3:0 password encrypted 07003149401A161005110E1E0B3F3F2D2634
-  4.4.4.4:0 password encrypted 04541B030132435B1B1A00051D1E180D242C
+  3.3.3.3:0 password clear opensourcerouting
+  4.4.4.4:0 password clear opensourcerouting
  !
  address-family ipv4
  !
