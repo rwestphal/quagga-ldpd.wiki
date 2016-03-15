@@ -1,6 +1,20 @@
 ## Install
 
-TODO
+To install quagga-ldpd, take the following steps (applicable to all supported OSes):
+<pre>
+$ git clone https://github.com/rwestphal/quagga-ldpd.git
+$ cd quagga-ldpd
+$ autoreconf -i
+$ ./configure --enable-ldpd --sysconfdir=/etc/quagga --localstatedir=/var/run
+$ make
+# make install
+</pre>
+
+For OpenBSD, you might need to specify the AUTOCONF_VERSION and the AUTOMAKE_VERSION environment variables before anything else:
+<pre>
+export AUTOCONF_VERSION="2.69"
+export AUTOMAKE_VERSION="1.15"
+</pre>
 
 ## Topology
 
@@ -407,6 +421,7 @@ Now, on the Linux box, verify that there's a remote label for each PE address:
 
 **Linux**
 <pre>
+linux# show mpls ldp afi-all binding
 1.1.1.1/32
         Local binding: label: 20
         Remote bindings:
