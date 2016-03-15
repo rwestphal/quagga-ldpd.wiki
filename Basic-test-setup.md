@@ -1,3 +1,20 @@
+## Introduction
+
+This project is a full featured port of the OpenBSD ldpd(8) daemon to the Quagga routing suite.
+
+As of now only the LDP signaling is implemented in Quagga. In other words, the received label mappings are not installed in the LFIB (kernel). Work is being done to implement basic MPLS functionality in zebra to overcome this limitation.
+
+Linux and OpenBSD are the main targets of this port, since they are the only OSes that have built-in MPLS support in the kernel (OpenBSD since version 4.4 and Linux since version 4.1).
+
+## Supported standards
+
+* L. Andersson, I. Minei, and B. Thomas, LDP Specification, RFC 5036, October 2007.
+* R. Asati, C. Pignataro, K. Raza, V. Manral, and R. Papneja, Updates to LDP for IPv6, RFC 7552, June 2015.
+* L. Martini, E. Rosen, N. El-Aawar, T. Smith, and G. Heron, Pseudowire Setup and Maintenance Using the Label Distribution Protocol (LDP), RFC 4447, April 2006.
+* M. Lasserre and V. Kompella, Virtual Private LAN Service (VPLS) Using Label Distribution Protocol (LDP) Signaling, RFC 4762, January 2007.
+* S. Bryant, G. Swallow, L. Martini, and D. McPherson, Pseudowire Emulation Edge-to-Edge (PWE3) Control Word for Use over an MPLS PSN, RFC 4385, February 2006.
+
+
 ## Install
 
 To install quagga-ldpd, take the following steps (applicable to all supported OSes):
@@ -12,8 +29,8 @@ $ make
 
 For OpenBSD, you might need to specify the AUTOCONF_VERSION and the AUTOMAKE_VERSION environment variables before anything else:
 <pre>
-export AUTOCONF_VERSION="2.69"
-export AUTOMAKE_VERSION="1.15"
+$ export AUTOCONF_VERSION="2.69"
+$ export AUTOMAKE_VERSION="1.15"
 </pre>
 
 ## Topology
