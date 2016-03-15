@@ -403,7 +403,7 @@ Peer LDP Identifier: 4.4.4.4:0
       fe80::c802:86ff:fe97:7045     fe80::f873:b6ff:fe74:5356
 </pre>
 
-In Linux and OpenBSD, verify that there's a remote label for each PE address:
+Now, on the Linux box, verify that there's a remote label for each PE address:
 
 **Linux**
 <pre>
@@ -510,6 +510,34 @@ In Linux and OpenBSD, verify that there's a remote label for each PE address:
             Peer                Label
             -----------------   ---------
             3.3.3.3             imp-null
+</pre>
+
+Check if the pseudowires are up:
+<pre>
+linux# show l2vpn atom vc 
+Interface Peer ID         VC ID      Name             Status    
+--------- --------------- ---------- ---------------- ----------
+mpw1      3.3.3.3         100        a                UP        
+mpw0      1.1.1.1         100        a                UP
+</pre>
+
+Check the label bindings of the pseudowires:
+<pre>
+linux# show l2vpn atom binding 
+  Destination Address: 1.1.1.1, VC ID: 100
+    Local Label:  17
+        Cbit: 1,    VC Type: Ethernet,    GroupID: 0
+        MTU: 1500
+    Remote Label:  16
+        Cbit: 1,    VC Type: Ethernet,    GroupID: 0
+        MTU: 1500
+  Destination Address: 3.3.3.3, VC ID: 100
+    Local Label:  16
+        Cbit: 1,    VC Type: Ethernet,    GroupID: 0
+        MTU: 1500
+    Remote Label:  17
+        Cbit: 1,    VC Type: Ethernet,    GroupID: 0
+        MTU: 1500
 </pre>
 
 ## Verification - Data Plane
