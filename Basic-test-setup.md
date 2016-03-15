@@ -11,17 +11,84 @@ TODO
 ## Configuration
 
 #### Linux
+XXX
+<pre>
+sysctl -w net.ipv4.ip_forward=1 
+sysctl -w net.ipv4.conf.all.rp_filter=0
+sysctl -w net.ipv6.conf.all.forwarding=1
+ip link add name lo1 type dummy
+ip link set dev lo1 up
+ip addr add 4.4.4.4/32 dev lo1
+ip -6 addr add 4:4:4::4/128 dev lo1
+ip link set dev eth1 up
+ip addr add 10.0.4.4/24 dev eth1
+ip -6 addr add 2001:db8:4::4/64 dev eth1
+ip link set dev eth2 up
+ip addr add 10.0.3.4/24 dev eth2
+ip -6 addr add 2001:db8:3::4/64 dev eth2
+ip link add name mpw0 type dummy
+ip link set dev mpw0 up
+ip link add name mpw1 type dummy
+ip link set dev mpw1 up
+# static routes
+ip -6 route add 2:2:2::2/128 via 2001:db8:3::2
+ip -6 route add 3:3:3::3/128 via 2001:db8:4::3
+</pre>
 
+Edit /etc/quagga/ospfd.conf:
+<pre>
+router ospf
+ network 4.4.4.4/32 area 0.0.0.0
+ network 10.0.3.4/24 area 0.0.0.0
+ network 10.0.4.4/24 area 0.0.0.0
+!
+</pre>
+
+Edit /etc/quagga/ldpd.conf:
+<pre>
+mpls ldp
+ dual-stack cisco-interop
+ neighbor 3.3.3.3 password opensourcerouting
+ neighbor 2.2.2.2 password opensourcerouting
+ !
+ address-family ipv4
+  discovery transport-address 4.4.4.4
+  label local advertise explicit-null
+  !
+  interface eth2
+  !
+  interface eth1
+  !
+ !
+ address-family ipv6
+  discovery transport-address 4:4:4::4
+  !
+  interface eth2
+  !
+  interface eth1
+  !
+ !
+!
+l2vpn a type vpls
+ bridge br0
+ member interface eth0
+ !
+ member pseudowire mpw1
+  neighbor lsr-id 3.3.3.3
+  pw-id 100
+ !
+ !
+ member pseudowire mpw0
+  neighbor lsr-id 1.1.1.1
+  pw-id 100
+ !
+!
+</pre>
 #### OpenBSD
-The first step is to set up the interfaces:
-* A loopback interface is required for the targeted neighbors;
-* A bridge(4) interface is required for each VPLS;
-* A mpw(4) interface is required for each pseudowire;
-* All the local and mpw(4) interfaces should be attached to the VPLS's bridge(4) interface.
+XXX
 <pre>
 sysctl net.inet.ip.forwarding=1
 sysctl net.inet6.ip6.forwarding=1
-
 ifconfig lo1 alias 3.3.3.3 netmask 255.255.255.255
 ifconfig lo1 inet6 3:3:3::3/128
 ifconfig em2 10.0.2.3/24 mpls
@@ -44,7 +111,6 @@ route -n add 2:2:2::2/128 2001:db8:2::2
 
 Edit /etc/quagga/ospfd.conf:
 <pre>
-!
 router ospf
  network 10.0.2.3/24 area 0
  network 10.0.4.3/24 area 0
@@ -54,7 +120,6 @@ router ospf
 
 Edit /etc/quagga/ldpd.conf:
 <pre>
-!
 mpls ldp
  dual-stack cisco-interop
  neighbor 2.2.2.2 password opensourcerouting
