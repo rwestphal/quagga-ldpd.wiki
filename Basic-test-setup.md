@@ -493,10 +493,9 @@ linux# show mpls ldp afi-all binding
 Check if the pseudowires are up:
 <pre>
 linux# show l2vpn atom vc 
-linux# show l2vpn atom vc 
 Interface Peer ID         VC ID      Name             Status    
 --------- --------------- ---------- ---------------- ----------
-mpw1      3.3.3.3         100        ENG              DOWN      
+mpw1      3.3.3.3         100        ENG              UP      
 mpw0      1.1.1.1         100        ENG              UP        
 </pre>
 
