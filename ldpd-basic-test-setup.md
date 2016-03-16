@@ -105,7 +105,6 @@ mpls ldp
  neighbor 1.1.1.1 password opensourcerouting
  neighbor 2.2.2.2 password opensourcerouting
  neighbor 3.3.3.3 password opensourcerouting
-
  !
  address-family ipv4
   discovery transport-address 4.4.4.4
