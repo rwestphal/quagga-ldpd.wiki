@@ -258,7 +258,7 @@ interface FastEthernet0/0
 !
 </pre>
 
-IOS-XE (1):
+PE1 - IOS-XE (1):
 <pre>
 mpls ldp neighbor 2.2.2.2 password opensourcerouting
 mpls ldp neighbor 3.3.3.3 password opensourcerouting
@@ -293,7 +293,7 @@ router ospf 1
 !
 </pre>
 
-IOS-XR (2):
+P - IOS-XR (2):
 <pre>
 interface Loopback1
  ipv4 address 2.2.2.2 255.255.255.255
