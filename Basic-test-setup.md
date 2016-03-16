@@ -33,7 +33,7 @@ $ export AUTOMAKE_VERSION="1.15"
 
 ## Topology
 
-In this topology there are 3 PE routers, 3 CE routers and one P router (not attached no any consumer site).
+In this topology there are 3 PE routers, 3 CE routers and one P router (not attached to any consumer site).
 
 All routers have IPv4 addresses and OSPF is used as the IGP. The three routers from the bottom of the picture, P, PE2 and PE3, are also configured for IPv6 (dual-stack) and static IPv6 routes are used to provide connectivity among them.
 
