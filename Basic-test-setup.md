@@ -2,7 +2,7 @@
 
 This project is a full featured port of the OpenBSD ldpd(8) daemon to the Quagga routing suite.
 
-Linux and OpenBSD are the main targets of this port, since they are the only OSes that have built-in MPLS support in the kernel (OpenBSD since version 4.4 and Linux since version 4.1). However, currently only the LDP signaling is implemented in Quagga. In other words, the received label mappings are not installed in the LFIB (kernel). Work is being done to implement basic MPLS functionality in zebra to overcome this limitation.
+As of now, only the LDP signaling is implemented in Quagga. In other words, the exchanged label mappings are not installed in the LFIB (kernel). Work is being done to implement basic MPLS functionality in zebra to overcome this limitation.
 
 ## Supported standards
 
@@ -33,20 +33,26 @@ $ export AUTOMAKE_VERSION="1.15"
 
 ## Topology
 
-TODO
+In this topology there are 3 PE routers, 3 CE routers and one P router (not attached no any consumer site).
+
+All routers have IPv4 addresses and OSPF is used as the IGP. The three routers from the bottom of the picture, P, PE2 and PE3, are also configured for IPv6 (dual-stack) and static IPv6 routes are used to provide connectivity among them.
+
+The three CEs share the same VPLS membership. LDP is used to set up the LSPs among the PEs and to signal the pseudowires. MD5 authentication is used to protect all LDP sessions.
+
 
 ![](http://www.inf.ufrgs.br/~rwestphal/files/ldpd-basic-test-setup.png)
 
 ## Configuration
 
 #### Linux
-XXX
+* Enable IPv4/v6 forwarding:
 <pre>
-# # enable IPv4/v6 forwarding
 # sysctl -w net.ipv4.ip_forward=1 
-# sysctl -w net.ipv4.conf.all.rp_filter=0
 # sysctl -w net.ipv6.conf.all.forwarding=1
+</pre>
 
+* Set up the interfaces:
+<pre>
 # ip link add name lo1 type dummy
 # ip link set dev lo1 up
 # ip addr add 4.4.4.4/32 dev lo1
@@ -57,16 +63,30 @@ XXX
 # ip link set dev eth2 up
 # ip addr add 10.0.3.4/24 dev eth2
 # ip -6 addr add 2001:db8:3::4/64 dev eth2
+</pre>
+
+* Set up the bridge and pseudowire interfaces:
+<pre>
+# ip link add type bridge
+# ip link set dev bridge0 up
+# ip link set dev eth0 master bridge0
 # ip link add name mpw0 type dummy
 # ip link set dev mpw0 up
+# ip link set dev mpw0 master bridge0
 # ip link add name mpw1 type dummy
 # ip link set dev mpw1 up
-# # static routes
+# ip link set dev mpw1 master bridge0
+</pre>
+
+> Note: MPLS support in the Linux kernel is very recent and it still doesn't support pseudowire interfaces. We are using here dummy interfaces just to show how the VPLS configuration should looks like in the future.
+
+* Add static IPv6 routes for the remote loppbacks:
+<pre>
 # ip -6 route add 2:2:2::2/128 via 2001:db8:3::2
 # ip -6 route add 3:3:3::3/128 via 2001:db8:4::3
 </pre>
 
-Edit /etc/quagga/ospfd.conf:
+* Edit /etc/quagga/ospfd.conf:
 <pre>
 router ospf
  network 4.4.4.4/32 area 0.0.0.0
@@ -75,7 +95,7 @@ router ospf
 !
 </pre>
 
-Edit /etc/quagga/ldpd.conf:
+* Edit /etc/quagga/ldpd.conf:
 <pre>
 mpls ldp
  dual-stack cisco-interop
@@ -114,11 +134,14 @@ l2vpn ENG type vpls
 !
 </pre>
 #### OpenBSD
-XXX
+* Enable IPv4/v6 forwarding:
 <pre>
-# # enable IPv4/v6 forwarding
 # sysctl net.inet.ip.forwarding=1
 # sysctl net.inet6.ip6.forwarding=1
+</pre>
+
+* Set up the interfaces:
+<pre>
 # ifconfig lo1 alias 3.3.3.3 netmask 255.255.255.255
 # ifconfig lo1 inet6 3:3:3::3/128
 # ifconfig em2 10.0.2.3/24 mpls
@@ -126,6 +149,10 @@ XXX
 # ifconfig em3 10.0.4.3/24 mpls
 # ifconfig em3 inet6 2001:db8:4::3/64
 # ifconfig em1 up
+</pre>
+
+* Set up the bridge and pseudowire interfaces:
+<pre>
 # ifconfig bridge0 create
 # ifconfig bridge0 up
 # ifconfig mpw0 create
@@ -134,12 +161,15 @@ XXX
 # ifconfig mpw1 up
 # ifconfig bridge0 add em1
 # ifconfig bridge0 add mpw0
-# # static ipv6 routes 
+</pre>
+
+* Add static IPv6 routes for the remote loppbacks:
+<pre>
 # route -n add 4:4:4::4/128 2001:db8:4::4
 # route -n add 2:2:2::2/128 2001:db8:2::2
 </pre>
 
-Edit /etc/quagga/ospfd.conf:
+* Edit /etc/quagga/ospfd.conf:
 <pre>
 router ospf
  network 10.0.2.3/24 area 0
@@ -148,7 +178,7 @@ router ospf
 !
 </pre>
 
-Edit /etc/quagga/ldpd.conf:
+* Edit /etc/quagga/ldpd.conf:
 <pre>
 mpls ldp
  dual-stack cisco-interop
