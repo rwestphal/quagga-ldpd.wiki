@@ -140,6 +140,8 @@ l2vpn ENG type vpls
 
 > NOTE: Care should be taken when using the **label local advertise explicit-null** command under Linux. If the MPLS kernel module is not loaded, all packets arriving with the explicit-null label will be dropped, which can cause the LDP sessions to be torn down.
 
+7 - run zebra, ospfd and ldpd.
+
 #### OpenBSD
 1 - Enable IPv4/v6 forwarding:
 <pre>
@@ -226,6 +228,8 @@ l2vpn ENG type vpls
  !
 !
 </pre>
+
+7 - run zebra, ospfd and ldpd.
 
 #### Cisco routers
 CE1 (IOS):
@@ -516,4 +520,4 @@ linux# show l2vpn atom binding
 </pre>
 
 ## Verification - Data Plane
-TODO
+TODO - MPLS support in zebra not implemented yet.
