@@ -69,6 +69,7 @@ The three CEs share the same VPLS membership. LDP is used to set up the LSPs amo
 <pre>
 # ip link add type bridge
 # ip link set dev bridge0 up
+# ip link set dev eth0 up
 # ip link set dev eth0 master bridge0
 # ip link add name mpw0 type dummy
 # ip link set dev mpw0 up
@@ -78,7 +79,7 @@ The three CEs share the same VPLS membership. LDP is used to set up the LSPs amo
 # ip link set dev mpw1 master bridge0
 </pre>
 
-> Note: MPLS support in the Linux kernel is very recent and it still doesn't support pseudowire interfaces. We are using here dummy interfaces just to show how the VPLS configuration should looks like in the future.
+> NOTE: MPLS support in the Linux kernel is very recent and it still doesn't support pseudowire interfaces. We are using here dummy interfaces just to show how the VPLS configuration should looks like in the future.
 
 4 - Add static IPv6 routes for the remote loopbacks:
 <pre>
@@ -134,6 +135,9 @@ l2vpn ENG type vpls
  !
 !
 </pre>
+
+> NOTE: Care should be taken when using the **label local advertise explicit-null** command under Linux. If the MPLS kernel module is not loaded, all packets arriving with the explicit-null label will be dropped, which can cause the LDP sessions to be torn down.
+
 #### OpenBSD
 1 - Enable IPv4/v6 forwarding:
 <pre>
@@ -149,19 +153,20 @@ l2vpn ENG type vpls
 # ifconfig em2 inet6 2001:db8:2::3/64
 # ifconfig em3 10.0.4.3/24 mpls
 # ifconfig em3 inet6 2001:db8:4::3/64
-# ifconfig em1 up
 </pre>
 
 3 - Set up the bridge and pseudowire interfaces:
 <pre>
 # ifconfig bridge0 create
 # ifconfig bridge0 up
+# ifconfig em1 up
+# ifconfig bridge0 add em1
 # ifconfig mpw0 create
 # ifconfig mpw0 up
+# ifconfig bridge0 add mpw0
 # ifconfig mpw1 create
 # ifconfig mpw1 up
-# ifconfig bridge0 add em1
-# ifconfig bridge0 add mpw0
+# ifconfig bridge0 add mpw1
 </pre>
 
 4 - Add static IPv6 routes for the remote loopbacks:
