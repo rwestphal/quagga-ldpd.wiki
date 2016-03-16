@@ -33,7 +33,9 @@ $ export AUTOMAKE_VERSION="1.15"
 
 ## Topology
 
-In this topology there are 3 PE routers, 3 CE routers and one P router (not attached to any consumer site).
+The goal of this test is to verify that the all the basic functionality of ldpd is working as expected, be it running on Linux or OpenBSD. In addition to that, more advanced features are also tested, like LDP sessions over IPv6, MD5 authentication and pseudowire signaling.
+
+In the topology below there are 3 PE routers, 3 CE routers and one P router (not attached to any consumer site).
 
 All routers have IPv4 addresses and OSPF is used as the IGP. The three routers from the bottom of the picture, P, PE2 and PE3, are also configured for IPv6 (dual-stack) and static IPv6 routes are used to provide connectivity among them.
 
