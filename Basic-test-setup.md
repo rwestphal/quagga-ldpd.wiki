@@ -1,6 +1,6 @@
 ## Introduction
 
-This project is a full featured port of the OpenBSD ldpd(8) daemon to the Quagga routing suite.
+This project is a full featured port of the OpenBSD **ldpd(8)** daemon to the Quagga routing suite. This daemon implements the Label Distribution Protocol (LDP) which is used to distribute MPLS label mappings between routers.
 
 As of now, only the LDP signaling is implemented in Quagga. In other words, the exchanged label mappings are not installed in the LFIB (kernel). Work is being done to implement basic MPLS functionality in zebra to overcome this limitation.
 
@@ -80,7 +80,7 @@ The three CEs share the same VPLS membership. LDP is used to set up the LSPs amo
 
 > Note: MPLS support in the Linux kernel is very recent and it still doesn't support pseudowire interfaces. We are using here dummy interfaces just to show how the VPLS configuration should looks like in the future.
 
-4 - Add static IPv6 routes for the remote loppbacks:
+4 - Add static IPv6 routes for the remote loopbacks:
 <pre>
 # ip -6 route add 2:2:2::2/128 via 2001:db8:3::2
 # ip -6 route add 3:3:3::3/128 via 2001:db8:4::3
@@ -164,7 +164,7 @@ l2vpn ENG type vpls
 # ifconfig bridge0 add mpw0
 </pre>
 
-4 - Add static IPv6 routes for the remote loppbacks:
+4 - Add static IPv6 routes for the remote loopbacks:
 <pre>
 # route -n add 4:4:4::4/128 2001:db8:4::4
 # route -n add 2:2:2::2/128 2001:db8:2::2
@@ -345,126 +345,27 @@ mpls ldp
 </pre>
 
 ## Verification - Control Plane
-Verify that all the required adjacencies and neighborships sessions were established:
 
-**Linux**
+Using the CLI on the Linux box, the goal is to ensure that everything is working as expected.
+
+First, verify that all the required adjacencies and neighborships sessions were established:
+
 <pre>
 linux# show mpls ldp afi-all discovery 
 AF   ID              Type     Source           Holdtime
 ipv4 1.1.1.1         Targeted 1.1.1.1                45
 ipv6 2.2.2.2         Link     eth2                   15
+ipv6 3.3.3.3         Targeted 3:3:3::3               45
 ipv6 3.3.3.3         Link     eth1                   15
-#
+
 linux# show mpls ldp afi-all neighbor 
 AF   ID              State       Remote Address    Uptime
-ipv4 1.1.1.1         OPERATIONAL 1.1.1.1         00:01:25
-ipv6 2.2.2.2         OPERATIONAL 2:2:2::2        04:24:41
-ipv6 3.3.3.3         OPERATIONAL 3:3:3::3        04:25:42
+ipv4 1.1.1.1         OPERATIONAL 1.1.1.1         00:14:28
+ipv6 2.2.2.2         OPERATIONAL 2:2:2::2        00:32:46
+ipv6 3.3.3.3         OPERATIONAL 3:3:3::3        00:32:45
 </pre>
 
-**OpenBSD**
-<pre>
-openbsd# show mpls ldp afi-all discovery
-AF   ID              Type     Source           Holdtime
-ipv4 1.1.1.1         Targeted 1.1.1.1                45
-ipv6 2.2.2.2         Link     em2                    15
-ipv6 4.4.4.4         Link     em3                    15
-#
-openbsd# show mpls ldp afi-all neighbor
-AF   ID              State       Remote Address    Uptime
-ipv4 1.1.1.1         OPERATIONAL 1.1.1.1         04:46:52
-ipv6 2.2.2.2         OPERATIONAL 2:2:2::2        04:20:17
-ipv6 4.4.4.4         OPERATIONAL 4:4:4::4        04:20:33
-</pre>
-
-**IOS-XR**
-<pre>
-RP/0/0/CPU0:ios#show mpls ldp afi-all discovery 
-Tue Mar 15 18:35:07.779 UTC
-
-Local LDP Identifier: 2.2.2.2:0
-Discovery Sources:
-  Interfaces:
-    GigabitEthernet0/0/0/0 : xmit/recv
-      VRF: 'default' (0x60000000)
-      LDP Id: 1.1.1.1:0, Transport address: 1.1.1.1
-          Hold time: 15 sec (local:15 sec, peer:15 sec)
-
-    GigabitEthernet0/0/0/1 : xmit/recv
-      VRF: 'default' (0x60000000)
-      LDP Id: 3.3.3.3:0, Transport address: 3.3.3.3
-          Hold time: 15 sec (local:15 sec, peer:15 sec)
-
-      LDP Id: 3.3.3.3:0, Transport address: 3:3:3::3
-          Hold time: 15 sec (local:15 sec, peer:15 sec)
-
-    GigabitEthernet0/0/0/2 : xmit/recv
-      VRF: 'default' (0x60000000)
-      LDP Id: 4.4.4.4:0, Transport address: 4.4.4.4
-          Hold time: 15 sec (local:15 sec, peer:15 sec)
-
-      LDP Id: 4.4.4.4:0, Transport address: 4:4:4::4
-          Hold time: 15 sec (local:15 sec, peer:15 sec)
-RP/0/0/CPU0:ios#
-RP/0/0/CPU0:ios#show mpls ldp neighbor 
-Tue Mar 15 18:33:24.026 UTC
-
-Peer LDP Identifier: 1.1.1.1:0
-  TCP connection: 1.1.1.1:646 - 2.2.2.2:55520
-  Graceful Restart: No
-  Session Holdtime: 180 sec
-  State: Oper; Msgs sent/rcvd: 435/421; Downstream-Unsolicited
-  Up time: 05:56:19
-  LDP Discovery Sources:
-    IPv4: (1)
-      GigabitEthernet0/0/0/0
-    IPv6: (0)
-  Addresses bound to this peer:
-    IPv4: (2)
-      1.1.1.1        10.0.1.1       
-    IPv6: (0)
-
-Peer LDP Identifier: 3.3.3.3:0
-  TCP connection: 3:3:3::3:9107 - 2:2:2::2:646; MD5 on
-  Graceful Restart: No
-  Session Holdtime: 180 sec
-  State: Oper; Msgs sent/rcvd: 317/288; Downstream-Unsolicited
-  Up time: 04:26:03
-  LDP Discovery Sources:
-    IPv4: (1)
-      GigabitEthernet0/0/0/1
-    IPv6: (1)
-      GigabitEthernet0/0/0/1
-  Addresses bound to this peer:
-    IPv4: (4)
-      3.3.3.3        10.0.2.3       10.0.4.3       192.168.1.101  
-    IPv6: (6)
-      3:3:3::3       2001:db8:2::3  2001:db8:4::3  fe80::1        
-      fe80::a00:27ff:fe05:860b      fe80::a00:27ff:fed4:5238      
-
-Peer LDP Identifier: 4.4.4.4:0
-  TCP connection: 4:4:4::4:38630 - 2:2:2::2:646; MD5 on
-  Graceful Restart: No
-  Session Holdtime: 180 sec
-  State: Oper; Msgs sent/rcvd: 322/289; Downstream-Unsolicited
-  Up time: 04:25:18
-  LDP Discovery Sources:
-    IPv4: (1)
-      GigabitEthernet0/0/0/2
-    IPv6: (1)
-      GigabitEthernet0/0/0/2
-  Addresses bound to this peer:
-    IPv4: (4)
-      4.4.4.4        10.0.3.4       10.0.4.4       192.168.1.104  
-    IPv6: (10)
-      4:4:4::4       2001:db8:3::4  
-      2001:db8:3:0:a00:27ff:fec7:7bf0              2001:db8:4::4  
-      fe80::a00:27ff:feb4:d39d      fe80::a00:27ff:fec7:b94       
-      fe80::a00:27ff:fec7:7bf0      fe80::5048:bbff:fe90:790      
-      fe80::c802:86ff:fe97:7045     fe80::f873:b6ff:fe74:5356
-</pre>
-
-Now, on the Linux box, verify that there's a remote label for each PE address:
+Now, verify that there's a remote label for each PE address:
 
 **Linux**
 <pre>
