@@ -217,7 +217,7 @@ mpls ldp
 !
 l2vpn ENG type vpls
  bridge br0
- member interface eth0
+ member interface em1
  !
  member pseudowire mpw0
   neighbor lsr-id 1.1.1.1
