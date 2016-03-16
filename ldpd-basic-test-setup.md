@@ -25,7 +25,7 @@ $ make
 # make install
 </pre>
 
-For OpenBSD, you might need to specify the AUTOCONF_VERSION and the AUTOMAKE_VERSION environment variables before anything else:
+For OpenBSD, it might be necessary to specify the AUTOCONF_VERSION and the AUTOMAKE_VERSION environment variables before anything else:
 <pre>
 $ export AUTOCONF_VERSION="2.69"
 $ export AUTOMAKE_VERSION="1.15"
@@ -142,7 +142,7 @@ l2vpn ENG type vpls
 
 > NOTE: Care should be taken when using the **label local advertise explicit-null** command under Linux. If the MPLS kernel module is not loaded, all packets arriving with the explicit-null label will be dropped, which can cause the LDP sessions to be torn down.
 
-7 - run zebra, ospfd and ldpd.
+7 - Run zebra, ospfd and ldpd.
 
 #### OpenBSD
 1 - Enable IPv4/v6 forwarding:
@@ -231,7 +231,7 @@ l2vpn ENG type vpls
 !
 </pre>
 
-7 - run zebra, ospfd and ldpd.
+7 - Run zebra, ospfd and ldpd.
 
 #### Cisco routers
 CE1 (IOS):
