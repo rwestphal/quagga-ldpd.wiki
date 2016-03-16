@@ -100,8 +100,10 @@ router ospf
 <pre>
 mpls ldp
  dual-stack cisco-interop
- neighbor 3.3.3.3 password opensourcerouting
+ neighbor 1.1.1.1 password opensourcerouting
  neighbor 2.2.2.2 password opensourcerouting
+ neighbor 3.3.3.3 password opensourcerouting
+
  !
  address-family ipv4
   discovery transport-address 4.4.4.4
@@ -188,6 +190,7 @@ router ospf
 <pre>
 mpls ldp
  dual-stack cisco-interop
+ neighbor 1.1.1.1 password opensourcerouting
  neighbor 2.2.2.2 password opensourcerouting
  neighbor 4.4.4.4 password opensourcerouting
  !
@@ -251,6 +254,10 @@ interface FastEthernet0/0
 
 IOS-XE (1):
 <pre>
+mpls ldp neighbor 2.2.2.2 password opensourcerouting
+mpls ldp neighbor 3.3.3.3 password opensourcerouting
+mpls ldp neighbor 4.4.4.4 password opensourcerouting
+!
 l2vpn vfi context VFI 
  vpn id 1
  member pseudowire2
@@ -322,6 +329,7 @@ router ospf 1
 mpls ldp
  router-id 2.2.2.2
  neighbor
+  2.2.2.2:0 password clear opensourcerouting
   3.3.3.3:0 password clear opensourcerouting
   4.4.4.4:0 password clear opensourcerouting
  !
@@ -371,8 +379,6 @@ ipv6 3.3.3.3         OPERATIONAL 3:3:3::3        00:32:45
 </pre>
 
 Now, verify that there's a remote label for each PE address:
-
-**Linux**
 <pre>
 linux# show mpls ldp afi-all binding
 1.1.1.1/32
@@ -483,27 +489,28 @@ linux# show mpls ldp afi-all binding
 Check if the pseudowires are up:
 <pre>
 linux# show l2vpn atom vc 
+linux# show l2vpn atom vc 
 Interface Peer ID         VC ID      Name             Status    
 --------- --------------- ---------- ---------------- ----------
-mpw1      3.3.3.3         100        a                UP        
-mpw0      1.1.1.1         100        a                UP
+mpw1      3.3.3.3         100        ENG              DOWN      
+mpw0      1.1.1.1         100        ENG              UP        
 </pre>
 
 Check the label bindings of the pseudowires:
 <pre>
 linux# show l2vpn atom binding 
   Destination Address: 1.1.1.1, VC ID: 100
-    Local Label:  17
+    Local Label:  25
         Cbit: 1,    VC Type: Ethernet,    GroupID: 0
         MTU: 1500
     Remote Label:  16
         Cbit: 1,    VC Type: Ethernet,    GroupID: 0
         MTU: 1500
   Destination Address: 3.3.3.3, VC ID: 100
-    Local Label:  16
+    Local Label:  26
         Cbit: 1,    VC Type: Ethernet,    GroupID: 0
         MTU: 1500
-    Remote Label:  17
+    Remote Label:  26
         Cbit: 1,    VC Type: Ethernet,    GroupID: 0
         MTU: 1500
 </pre>
