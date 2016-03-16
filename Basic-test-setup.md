@@ -45,13 +45,13 @@ The three CEs share the same VPLS membership. LDP is used to set up the LSPs amo
 ## Configuration
 
 #### Linux
-* Enable IPv4/v6 forwarding:
+1 - Enable IPv4/v6 forwarding:
 <pre>
 # sysctl -w net.ipv4.ip_forward=1 
 # sysctl -w net.ipv6.conf.all.forwarding=1
 </pre>
 
-* Set up the interfaces:
+2 - Set up the interfaces:
 <pre>
 # ip link add name lo1 type dummy
 # ip link set dev lo1 up
@@ -65,7 +65,7 @@ The three CEs share the same VPLS membership. LDP is used to set up the LSPs amo
 # ip -6 addr add 2001:db8:3::4/64 dev eth2
 </pre>
 
-* Set up the bridge and pseudowire interfaces:
+3 - Set up the bridge and pseudowire interfaces:
 <pre>
 # ip link add type bridge
 # ip link set dev bridge0 up
@@ -80,13 +80,13 @@ The three CEs share the same VPLS membership. LDP is used to set up the LSPs amo
 
 > Note: MPLS support in the Linux kernel is very recent and it still doesn't support pseudowire interfaces. We are using here dummy interfaces just to show how the VPLS configuration should looks like in the future.
 
-* Add static IPv6 routes for the remote loppbacks:
+4 - Add static IPv6 routes for the remote loppbacks:
 <pre>
 # ip -6 route add 2:2:2::2/128 via 2001:db8:3::2
 # ip -6 route add 3:3:3::3/128 via 2001:db8:4::3
 </pre>
 
-* Edit /etc/quagga/ospfd.conf:
+5 - Edit /etc/quagga/ospfd.conf:
 <pre>
 router ospf
  network 4.4.4.4/32 area 0.0.0.0
@@ -95,7 +95,7 @@ router ospf
 !
 </pre>
 
-* Edit /etc/quagga/ldpd.conf:
+6 - Edit /etc/quagga/ldpd.conf:
 <pre>
 mpls ldp
  dual-stack cisco-interop
@@ -129,18 +129,19 @@ l2vpn ENG type vpls
  !
  member pseudowire mpw1
   neighbor lsr-id 3.3.3.3
+  neighbor address 3:3:3::3
   pw-id 100
  !
 !
 </pre>
 #### OpenBSD
-* Enable IPv4/v6 forwarding:
+1 - Enable IPv4/v6 forwarding:
 <pre>
 # sysctl net.inet.ip.forwarding=1
 # sysctl net.inet6.ip6.forwarding=1
 </pre>
 
-* Set up the interfaces:
+2 - Set up the interfaces:
 <pre>
 # ifconfig lo1 alias 3.3.3.3 netmask 255.255.255.255
 # ifconfig lo1 inet6 3:3:3::3/128
@@ -151,7 +152,7 @@ l2vpn ENG type vpls
 # ifconfig em1 up
 </pre>
 
-* Set up the bridge and pseudowire interfaces:
+3 - Set up the bridge and pseudowire interfaces:
 <pre>
 # ifconfig bridge0 create
 # ifconfig bridge0 up
@@ -163,13 +164,13 @@ l2vpn ENG type vpls
 # ifconfig bridge0 add mpw0
 </pre>
 
-* Add static IPv6 routes for the remote loppbacks:
+4 - Add static IPv6 routes for the remote loppbacks:
 <pre>
 # route -n add 4:4:4::4/128 2001:db8:4::4
 # route -n add 2:2:2::2/128 2001:db8:2::2
 </pre>
 
-* Edit /etc/quagga/ospfd.conf:
+5 - Edit /etc/quagga/ospfd.conf:
 <pre>
 router ospf
  network 10.0.2.3/24 area 0
@@ -178,7 +179,7 @@ router ospf
 !
 </pre>
 
-* Edit /etc/quagga/ldpd.conf:
+6 - Edit /etc/quagga/ldpd.conf:
 <pre>
 mpls ldp
  dual-stack cisco-interop
@@ -212,6 +213,7 @@ l2vpn ENG type vpls
  !
  member pseudowire mpw1
   neighbor lsr-id 4.4.4.4
+  neighbor address 4:4:4::4
   pw-id 100
  !
 !
