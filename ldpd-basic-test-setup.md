@@ -384,6 +384,8 @@ ipv6 2.2.2.2         OPERATIONAL 2:2:2::2        00:32:46
 ipv6 3.3.3.3         OPERATIONAL 3:3:3::3        00:32:45
 </pre>
 
+Note that the neighborships with the P and PE2 routers were established over IPv6, since this is the default behavior for dual-stack LSRs, as specified in RFC 7552. If desired, the **dual-stack transport-connection prefer ipv4** command can be used to establish these sessions over IPv4 (the command should be applied an all routers).
+
 Now, verify that there's a remote label for each PE address:
 <pre>
 linux# show mpls ldp afi-all binding
@@ -521,4 +523,4 @@ linux# show l2vpn atom binding
 </pre>
 
 ## Verification - Data Plane
-TODO - MPLS support in zebra not implemented yet.
+TODO - MPLS support in zebra is not implemented yet.
