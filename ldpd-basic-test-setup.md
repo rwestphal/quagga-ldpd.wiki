@@ -334,7 +334,7 @@ router ospf 1
 mpls ldp
  router-id 2.2.2.2
  neighbor
-  2.2.2.2:0 password clear opensourcerouting
+  1.1.1.1:0 password clear opensourcerouting
   3.3.3.3:0 password clear opensourcerouting
   4.4.4.4:0 password clear opensourcerouting
  !
