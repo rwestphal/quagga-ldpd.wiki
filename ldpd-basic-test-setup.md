@@ -369,25 +369,67 @@ Using the CLI on the Linux box, the goal is to ensure that everything is working
 First, verify that all the required adjacencies and neighborships sessions were established:
 
 <pre>
-linux# show mpls ldp afi-all discovery 
-AF   ID              Type     Source           Holdtime
-ipv4 1.1.1.1         Targeted 1.1.1.1                45
-ipv6 2.2.2.2         Link     eth2                   15
-ipv6 3.3.3.3         Targeted 3:3:3::3               45
-ipv6 3.3.3.3         Link     eth1                   15
+linux# show mpls ldp discovery 
+Local LDP Identifier: 4.4.4.4:0
+Discovery Sources:
+  Interfaces:
+    eth1: xmit/recv
+      LDP Id: 3.3.3.3:0, Transport address: 3.3.3.3
+          Hold time: 15 sec
+      LDP Id: 3.3.3.3:0, Transport address: 3:3:3::3
+          Hold time: 15 sec
+    eth2: xmit/recv
+      LDP Id: 2.2.2.2:0, Transport address: 2.2.2.2
+          Hold time: 15 sec
+      LDP Id: 2.2.2.2:0, Transport address: 2:2:2::2
+          Hold time: 15 sec
+  Targeted Hellos:
+    4.4.4.4 -> 1.1.1.1: xmit/recv
+      LDP Id: 1.1.1.1:0, Transport address: 1.1.1.1
+          Hold time: 45 sec
+    4:4:4::4 -> 3:3:3::3: xmit/recv
+      LDP Id: 3.3.3.3:0, Transport address: 3:3:3::3
+          Hold time: 45 sec
 
-linux# show mpls ldp afi-all neighbor 
-AF   ID              State       Remote Address    Uptime
-ipv4 1.1.1.1         OPERATIONAL 1.1.1.1         00:14:28
-ipv6 2.2.2.2         OPERATIONAL 2:2:2::2        00:32:46
-ipv6 3.3.3.3         OPERATIONAL 3:3:3::3        00:32:45
+linux# show mpls ldp neighbor 
+Peer LDP Identifier: 1.1.1.1:0
+  TCP connection: 4.4.4.4:40921 - 1.1.1.1:646
+  Session Holdtime: 180 sec
+  State: OPERATIONAL; Downstream-Unsolicited
+  Up time: 00:06:02
+  LDP Discovery Sources:
+    IPv4:
+      Targeted Hello: 1.1.1.1
+
+Peer LDP Identifier: 2.2.2.2:0
+  TCP connection: 4:4:4::4:52286 - 2:2:2::2:646
+  Session Holdtime: 180 sec
+  State: OPERATIONAL; Downstream-Unsolicited
+  Up time: 00:06:02
+  LDP Discovery Sources:
+    IPv4:
+      Interface: eth2
+    IPv6:
+      Interface: eth2
+
+Peer LDP Identifier: 3.3.3.3:0
+  TCP connection: 4:4:4::4:60575 - 3:3:3::3:646
+  Session Holdtime: 180 sec
+  State: OPERATIONAL; Downstream-Unsolicited
+  Up time: 00:05:57
+  LDP Discovery Sources:
+    IPv4:
+      Interface: eth1
+    IPv6:
+      Targeted Hello: 3:3:3::3
+      Interface: eth1
 </pre>
 
 Note that the neighborships with the P and PE2 routers were established over IPv6, since this is the default behavior for dual-stack LSRs, as specified in RFC 7552. If desired, the **dual-stack transport-connection prefer ipv4** command can be used to establish these sessions over IPv4 (the command should be applied an all routers).
 
 Now, verify that there's a remote label for each PE address:
 <pre>
-linux# show mpls ldp afi-all binding
+linux# show mpls ldp binding
 1.1.1.1/32
         Local binding: label: 20
         Remote bindings:
