@@ -1,29 +1,17 @@
 ## Introduction
 
-This project is a full featured port of the OpenBSD **ldpd(8)** daemon to
-the Quagga routing suite. This daemon implements the Label Distribution
-Protocol (LDP) which is used to distribute MPLS label mappings between
-routers.
+This project is a full featured port of the OpenBSD **ldpd(8)** daemon to the Quagga routing suite. This daemon implements the Label Distribution Protocol (LDP) which is used to distribute MPLS label mappings between routers.
 
-As of now, only the LDP signaling is implemented in Quagga. In other
-words, the exchanged label mappings are not installed in the LFIB
-(kernel). Work is being done to implement basic MPLS functionality in
-zebra to overcome this limitation.
+Quagga-ldpd is built on top of the zebra MPLS extensions provided by Cumulus Networks and can be installed on all operating systems supported by Quagga. However, as of now, only Linux (v4.5+) and OpenBSD have built-in MPLS support in the kernel. If Quagga-ldpd is run on a system which doesn't support MPLS forwarding, the exchanged label mappings will be ignored by zebra.
 
 ## Supported standards
 
-* L. Andersson, I. Minei, and B. Thomas, LDP Specification, RFC 5036,
-October 2007.
-* R. Asati, C. Pignataro, K. Raza, V. Manral, and R. Papneja, Updates
-to LDP for IPv6, RFC 7552, June 2015.
-* L. Martini, E. Rosen, N. El-Aawar, T. Smith, and G. Heron, Pseudowire
-Setup and Maintenance Using the Label Distribution Protocol (LDP),
-RFC 4447, April 2006.
-* M. Lasserre and V. Kompella, Virtual Private LAN Service (VPLS) Using
-Label Distribution Protocol (LDP) Signaling, RFC 4762, January 2007.
-* S. Bryant, G. Swallow, L. Martini, and D. McPherson, Pseudowire
-Emulation Edge-to-Edge (PWE3) Control Word for Use over an MPLS PSN,
-RFC 4385, February 2006.
+* RFC 5036 - LDP Specification.
+* RFC 4447 - Pseudowire Setup and Maintenance Using the Label Distribution Protocol (LDP).
+* RFC 4762 - Virtual Private LAN Service (VPLS) Using Label Distribution Protocol (LDP) Signaling.
+* RFC 4385 - Pseudowire Emulation Edge-to-Edge (PWE3) Control Word for Use over an MPLS PSN,
+* RFC 6720 - The Generalized TTL Security Mechanism (GTSM) for the Label Distribution Protocol (LDP),
+* RFC 7552 - Updates to LDP for IPv6.
 
 ## Install
 
@@ -32,13 +20,12 @@ To install quagga-ldpd, take the following steps (applicable to all supported OS
 $ git clone https://github.com/rwestphal/quagga-ldpd.git
 $ cd quagga-ldpd
 $ autoreconf -i
-$ ./configure --enable-ldpd --sysconfdir=/etc/quagga --localstatedir=/var/run
+$ ./configure --enable-mpls --enable-ldpd --sysconfdir=/etc/quagga --localstatedir=/var/run
 $ make
 # make install
 ```
 
-For OpenBSD, it might be necessary to specify the AUTOCONF_VERSION and
-the AUTOMAKE_VERSION environment variables before anything else:
+For OpenBSD, it might be necessary to specify the AUTOCONF_VERSION and the AUTOMAKE_VERSION environment variables before anything else:
 ```
 $ export AUTOCONF_VERSION="2.69"
 $ export AUTOMAKE_VERSION="1.15"
@@ -46,22 +33,13 @@ $ export AUTOMAKE_VERSION="1.15"
 
 ## Topology
 
-The goal of this test is to verify that the all the basic functionality
-of ldpd is working as expected, be it running on Linux or OpenBSD. In
-addition to that, more advanced features are also tested, like LDP
-sessions over IPv6, MD5 authentication and pseudowire signaling.
+The goal of this test is to verify that the all the basic functionality of ldpd is working as expected, be it running on Linux or OpenBSD. In addition to that, more advanced features are also tested, like LDP sessions over IPv6, MD5 authentication and pseudowire signaling.
 
-In the topology below there are 3 PE routers, 3 CE routers and one P
-router (not attached to any consumer site).
+In the topology below there are 3 PE routers, 3 CE routers and one P router (not attached to any consumer site).
 
-All routers have IPv4 addresses and OSPF is used as the IGP. The
-three routers from the bottom of the picture, P, PE2 and PE3, are also
-configured for IPv6 (dual-stack) and static IPv6 routes are used to
-provide connectivity among them.
+All routers have IPv4 addresses and OSPF is used as the IGP. The three routers from the bottom of the picture, P, PE2 and PE3, are also configured for IPv6 (dual-stack) and static IPv6 routes are used to provide connectivity among them.
 
-The three CEs share the same VPLS membership. LDP is used to set up the
-LSPs among the PEs and to signal the pseudowires. MD5 authentication is
-used to protect all LDP sessions.
+The three CEs share the same VPLS membership. LDP is used to set up the LSPs among the PEs and to signal the pseudowires. MD5 authentication is used to protect all LDP sessions.
 
 
 ![](http://www.inf.ufrgs.br/~rwestphal/files/quagga-ldpd-basic-test-setup.png)
@@ -75,7 +53,16 @@ used to protect all LDP sessions.
 # sysctl -w net.ipv6.conf.all.forwarding=1
 ```
 
-2 - Set up the interfaces:
+2 - Enable MPLS forwarding:
+```
+# modprobe mpls-router
+# modprobe mpls-iptunnel
+# echo 100000 > /proc/sys/net/mpls/platform_labels
+# echo 1 > /proc/sys/net/mpls/conf/eth1/input
+# echo 1 > /proc/sys/net/mpls/conf/eth2/input
+```
+
+3 - Set up the interfaces:
 ```
 # ip link add name lo1 type dummy
 # ip link set dev lo1 up
@@ -89,7 +76,7 @@ used to protect all LDP sessions.
 # ip -6 addr add 2001:db8:3::4/64 dev eth2
 ```
 
-3 - Set up the bridge and pseudowire interfaces:
+4 - Set up the bridge and pseudowire interfaces:
 ```
 # ip link add type bridge
 # ip link set dev bridge0 up
@@ -103,17 +90,15 @@ used to protect all LDP sessions.
 # ip link set dev mpw1 master bridge0
 ```
 
-> NOTE: MPLS support in the Linux kernel is very recent and it still
-doesn't support pseudowire interfaces. We are using here dummy interfaces
-just to show how the VPLS configuration should looks like in the future.
+> NOTE: MPLS support in the Linux kernel is very recent and it still doesn't support pseudowire interfaces. We are using here dummy interfaces just to show how the VPLS configuration should look like in the future.
 
-4 - Add static IPv6 routes for the remote loopbacks:
+5 - Add static IPv6 routes for the remote loopbacks:
 ```
 # ip -6 route add 2:2:2::2/128 via 2001:db8:3::2
 # ip -6 route add 3:3:3::3/128 via 2001:db8:4::3
 ```
 
-5 - Edit /etc/quagga/ospfd.conf:
+6 - Edit /etc/quagga/ospfd.conf:
 ```
 router ospf
  network 4.4.4.4/32 area 0.0.0.0
@@ -122,9 +107,14 @@ router ospf
 !
 ```
 
-6 - Edit /etc/quagga/ldpd.conf:
+7 - Edit /etc/quagga/ldpd.conf:
 ```
+debug mpls ldp messages recv
+debug mpls ldp messages sent
+debug mpls ldp zebra
+!
 mpls ldp
+ router-id 4.4.4.4
  dual-stack cisco-interop
  neighbor 1.1.1.1 password opensourcerouting
  neighbor 2.2.2.2 password opensourcerouting
@@ -132,6 +122,7 @@ mpls ldp
  !
  address-family ipv4
   discovery transport-address 4.4.4.4
+  label local advertise explicit-null
   !
   interface eth2
   !
@@ -140,6 +131,7 @@ mpls ldp
  !
  address-family ipv6
   discovery transport-address 4:4:4::4
+  ttl-security disable
   !
   interface eth2
   !
@@ -163,12 +155,9 @@ l2vpn ENG type vpls
 !
 ```
 
-> NOTE: Care should be taken when using the **label local advertise
-explicit-null** command under Linux. If the MPLS kernel module is not
-loaded, all packets arriving with the explicit-null label will be dropped,
-which can cause the LDP sessions to be torn down.
+> NOTE: We have to disable ttl-security under the ipv6 address-family in order to interoperate with the IOS-XR router. GTSM is mandatory for LDPv6 but the IOS-XR implementation is not RFC compliant in this regard.
 
-7 - Run zebra, ospfd and ldpd.
+8 - Run zebra, ospfd and ldpd.
 
 #### OpenBSD
 1 - Enable IPv4/v6 forwarding:
@@ -177,17 +166,21 @@ which can cause the LDP sessions to be torn down.
 # sysctl net.inet6.ip6.forwarding=1
 ```
 
-2 - Set up the interfaces:
+2 - Enable MPLS forwarding:
+```
+# ifconfig em2 10.0.2.3/24 mpls
+# ifconfig em3 10.0.4.3/24 mpls
+```
+
+3 - Set up the interfaces:
 ```
 # ifconfig lo1 alias 3.3.3.3 netmask 255.255.255.255
 # ifconfig lo1 inet6 3:3:3::3/128
-# ifconfig em2 10.0.2.3/24 mpls
 # ifconfig em2 inet6 2001:db8:2::3/64
-# ifconfig em3 10.0.4.3/24 mpls
 # ifconfig em3 inet6 2001:db8:4::3/64
 ```
 
-3 - Set up the bridge and pseudowire interfaces:
+4 - Set up the bridge and pseudowire interfaces:
 ```
 # ifconfig bridge0 create
 # ifconfig bridge0 up
@@ -201,13 +194,13 @@ which can cause the LDP sessions to be torn down.
 # ifconfig bridge0 add mpw1
 ```
 
-4 - Add static IPv6 routes for the remote loopbacks:
+5 - Add static IPv6 routes for the remote loopbacks:
 ```
 # route -n add 4:4:4::4/128 2001:db8:4::4
 # route -n add 2:2:2::2/128 2001:db8:2::2
 ```
 
-5 - Edit /etc/quagga/ospfd.conf:
+6 - Edit /etc/quagga/ospfd.conf:
 ```
 router ospf
  network 10.0.2.3/24 area 0
@@ -216,9 +209,14 @@ router ospf
 !
 ```
 
-6 - Edit /etc/quagga/ldpd.conf:
+7 - Edit /etc/quagga/ldpd.conf:
 ```
+debug mpls ldp messages recv
+debug mpls ldp messages sent
+debug mpls ldp zebra
+!
 mpls ldp
+ router-id 3.3.3.3
  dual-stack cisco-interop
  neighbor 1.1.1.1 password opensourcerouting
  neighbor 2.2.2.2 password opensourcerouting
@@ -226,6 +224,7 @@ mpls ldp
  !
  address-family ipv4
   discovery transport-address 3.3.3.3
+  label local advertise explicit-null
   !
   interface em3
   !
@@ -234,6 +233,7 @@ mpls ldp
  !
  address-family ipv6
   discovery transport-address 3:3:3::3
+  ttl-security disable
   !
   interface em3
   !
@@ -257,7 +257,7 @@ l2vpn ENG type vpls
 !
 ```
 
-7 - Run zebra, ospfd and ldpd.
+8 - Run zebra, ospfd and ldpd.
 
 #### Cisco routers
 CE1 (IOS):
@@ -391,11 +391,9 @@ mpls ldp
 
 ## Verification - Control Plane
 
-Using the CLI on the Linux box, the goal is to ensure that everything
-is working as expected.
+Using the CLI on the Linux box, the goal is to ensure that everything is working as expected.
 
-First, verify that all the required adjacencies and neighborships sessions
-were established:
+First, verify that all the required adjacencies and neighborships sessions were established:
 
 ```
 linux# show mpls ldp discovery
@@ -454,11 +452,7 @@ Peer LDP Identifier: 3.3.3.3:0
       Interface: eth1
 ```
 
-Note that the neighborships with the P and PE2 routers were established
-over IPv6, since this is the default behavior for dual-stack LSRs, as
-specified in RFC 7552. If desired, the **dual-stack transport-connection
-prefer ipv4** command can be used to establish these sessions over IPv4
-(the command should be applied an all routers).
+Note that the neighborships with the P and PE2 routers were established over IPv6, since this is the default behavior for dual-stack LSRs, as specified in RFC 7552. If desired, the **dual-stack transport-connection prefer ipv4** command can be used to establish these sessions over IPv4 (the command should be applied an all routers).
 
 Now, verify that there's a remote label for each PE address:
 ```
@@ -597,4 +591,76 @@ linux# show l2vpn atom binding
 ```
 
 ## Verification - Data Plane
-TODO - MPLS support in zebra is not implemented yet.
+
+Verify that all the exchanged label mappings were installed in zebra:
+```
+linux# show mpls table 
+ Inbound                            Outbound
+   Label     Type          Nexthop     Label
+--------  -------  ---------------  --------
+      17      LDP    2001:db8:3::2         3
+      19      LDP    2001:db8:3::2     24005
+      20      LDP         10.0.3.2     24000
+      21      LDP         10.0.3.2         3
+      22      LDP         10.0.3.2     24001
+      23      LDP         10.0.3.2         3
+      24      LDP         10.0.3.2         3
+      25      LDP         10.0.3.2         3
+
+linux# show ip route ldp 
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, P - PIM, A - Babel, L - LDP,
+       > - selected route, * - FIB route
+
+L>* 1.1.1.1/32 [0/0] via 10.0.3.2, eth2 label 24000
+L>* 3.3.3.3/32 [0/0] via 10.0.3.2, eth2 label 24001
+```
+
+Verify that all the exchanged label mappings were installed in the kernel:
+```
+$ ip -M ro
+17 via inet6 2001:db8:3::2 dev eth2  proto zebra 
+19 as to 24005 via inet6 2001:db8:3::2 dev eth2  proto zebra 
+20 as to 24000 via inet 10.0.3.2 dev eth2  proto zebra 
+21 via inet 10.0.3.2 dev eth2  proto zebra 
+22 as to 24001 via inet 10.0.3.2 dev eth2  proto zebra 
+23 via inet 10.0.3.2 dev eth2  proto zebra 
+24 via inet 10.0.3.2 dev eth2  proto zebra 
+25 via inet 10.0.3.2 dev eth2  proto zebra 
+$
+$ ip route | grep mpls
+1.1.1.1  encap mpls  24000 via 10.0.3.2 dev eth2  proto zebra  metric 20 
+3.3.3.3  encap mpls  24001 via 10.0.3.2 dev eth2  proto zebra  metric 20
+```
+
+Now ping PE1's loopback using lo1's address as a source address:
+```
+$ ping -c 5 -I 4.4.4.4 1.1.1.1
+PING 1.1.1.1 (1.1.1.1) from 4.4.4.4 : 56(84) bytes of data.
+64 bytes from 1.1.1.1: icmp_seq=1 ttl=253 time=3.02 ms
+64 bytes from 1.1.1.1: icmp_seq=2 ttl=253 time=3.13 ms
+64 bytes from 1.1.1.1: icmp_seq=3 ttl=253 time=3.19 ms
+64 bytes from 1.1.1.1: icmp_seq=4 ttl=253 time=3.07 ms
+64 bytes from 1.1.1.1: icmp_seq=5 ttl=253 time=3.27 ms
+
+--- 1.1.1.1 ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4005ms
+rtt min/avg/max/mdev = 3.022/3.140/3.278/0.096 ms
+```
+
+Verify that the ICMP echo request packets are leaving with the MPLS label advertised by the P router. Also, verify that the ICMP echo reply packets are arriving with an explicit-null MPLS label:
+```
+# tcpdump -n -i eth2 mpls and icmp
+tcpdump: verbose output suppressed, use -v or -vv for full protocol decode
+listening on eth2, link-type EN10MB (Ethernet), capture size 262144 bytes
+10:01:40.758771 MPLS (label 24000, exp 0, [S], ttl 64) IP 4.4.4.4 > 1.1.1.1: ICMP echo request, id 13370, seq 1, length 64
+10:01:40.761777 MPLS (label 0, exp 0, [S], ttl 254) IP 1.1.1.1 > 4.4.4.4: ICMP echo reply, id 13370, seq 1, length 64
+10:01:41.760343 MPLS (label 24000, exp 0, [S], ttl 64) IP 4.4.4.4 > 1.1.1.1: ICMP echo request, id 13370, seq 2, length 64
+10:01:41.763448 MPLS (label 0, exp 0, [S], ttl 254) IP 1.1.1.1 > 4.4.4.4: ICMP echo reply, id 13370, seq 2, length 64
+10:01:42.761758 MPLS (label 24000, exp 0, [S], ttl 64) IP 4.4.4.4 > 1.1.1.1: ICMP echo request, id 13370, seq 3, length 64
+10:01:42.764924 MPLS (label 0, exp 0, [S], ttl 254) IP 1.1.1.1 > 4.4.4.4: ICMP echo reply, id 13370, seq 3, length 64
+10:01:43.763193 MPLS (label 24000, exp 0, [S], ttl 64) IP 4.4.4.4 > 1.1.1.1: ICMP echo request, id 13370, seq 4, length 64
+10:01:43.766237 MPLS (label 0, exp 0, [S], ttl 254) IP 1.1.1.1 > 4.4.4.4: ICMP echo reply, id 13370, seq 4, length 64
+10:01:44.764552 MPLS (label 24000, exp 0, [S], ttl 64) IP 4.4.4.4 > 1.1.1.1: ICMP echo request, id 13370, seq 5, length 64
+10:01:44.767803 MPLS (label 0, exp 0, [S], ttl 254) IP 1.1.1.1 > 4.4.4.4: ICMP echo reply, id 13370, seq 5, length 64
+```
