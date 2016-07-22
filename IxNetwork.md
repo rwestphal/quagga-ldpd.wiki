@@ -64,6 +64,46 @@ This page is a step-by-step guide for testing Quagga-ldpd using IxNetwork. The p
 
 ![](https://s32.postimg.org/s7347r379/s16.png)
 
+## Configure the Ixia topology
+
+Configure the Ixia Device and Network groups as follows:
+
+### P Routers - 1
+
+* Device tab: Router ID: Incremental (Start Value: 10.1.0.2, Step: 0.0.0.1, Port Step: 0.1.0.0)
+* IPv4 tab: Address: Incremental (Start Value: 10.1.0.2, Step: 0.0.0.1, Port Step: 0.1.0.0)
+* IPv4 tab: Prefix: Single value (Value: 16)
+* IPv4 tab: gateway: Incremental (Start Value: 10.1.0.1, Step: 0.0.0.0, Port Step: 0.1.0.0)
+
+### PE Networks
+
+* IPV4 Prefix Pools tab: Network Address: Incremental (Start Value: 192.168.1.1, Step: 0.0.0.1)
+* IPV4 Prefix Pools tab: Prefix Length: Single value (Value: 32)
+
+### PE Routers
+
+* Device tab: Router ID: Incremental (Start Value: 192.168.1.1, Step: 0.0.0.1)
+* IPv4 Loopback tab: Address: Incremental (Start Value: 192.168.1.1, Step: 0.0.0.1)
+* IPv4 Loopback tab: Prefix: Single value (Value: 32)
+* LDP PW/VPLS tab: VC ID: Single value (Value: 100)
+* LDP PW/VPLS tab: Peer Address: Single value (Value: 172.16.255.100)
+* LDP PW/VPLS tab: C-Bit Enabled: Yes
+* LDP Targeted Peer tab: Authentication: MD5
+* LDP Targeted Peer tab: MD5 Key: secret
+* LDP Targeted Peer tab: DUT IP Address: 172.16.255.100
+
+### P Routers - 2
+
+* Device tab: Router ID: Incremental (Start Value: 10.1.1.0, Step: 0.0.0.1, Port Step: 0.1.0.0)
+* IPv4 tab: Address: Incremental (Start Value: 10.1.1.0, Step: 0.0.0.1, Port Step: 0.1.0.0)
+* IPv4 tab: Prefix: Single value (Value: 16)
+* IPv4 tab: gateway: Incremental (Start Value: 10.1.0.1, Step: 0.0.0.0, Port Step: 0.1.0.0)
+
+### P Networks
+
+* IPV4 Prefix Pools tab: Network Address: Incremental (Start Value: 201.1.0.0, Step: 0.0.0.4)
+* IPV4 Prefix Pools tab: Prefix Length: Single value (Value: 30)
+
 ## Configure the DUT
 
 1 - Enable IP/MPLS forwarding in the kernel:
