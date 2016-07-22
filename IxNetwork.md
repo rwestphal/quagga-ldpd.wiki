@@ -73,7 +73,7 @@ Configure the Ixia Device and Network groups as follows:
 * Device tab: Router ID: Incremental (Start Value: 10.1.0.2, Step: 0.0.0.1, Port Step: 0.1.0.0)
 * IPv4 tab: Address: Incremental (Start Value: 10.1.0.2, Step: 0.0.0.1, Port Step: 0.1.0.0)
 * IPv4 tab: Prefix: Single value (Value: 16)
-* IPv4 tab: gateway: Incremental (Start Value: 10.1.0.1, Step: 0.0.0.0, Port Step: 0.1.0.0)
+* IPv4 tab: Gateway: Incremental (Start Value: 10.1.0.1, Step: 0.0.0.0, Port Step: 0.1.0.0)
 
 ### PE Networks
 
@@ -97,7 +97,7 @@ Configure the Ixia Device and Network groups as follows:
 * Device tab: Router ID: Incremental (Start Value: 10.1.1.0, Step: 0.0.0.1, Port Step: 0.1.0.0)
 * IPv4 tab: Address: Incremental (Start Value: 10.1.1.0, Step: 0.0.0.1, Port Step: 0.1.0.0)
 * IPv4 tab: Prefix: Single value (Value: 16)
-* IPv4 tab: gateway: Incremental (Start Value: 10.1.0.1, Step: 0.0.0.0, Port Step: 0.1.0.0)
+* IPv4 tab: Gateway: Incremental (Start Value: 10.1.0.1, Step: 0.0.0.0, Port Step: 0.1.0.0)
 
 ### P Networks
 
@@ -264,6 +264,15 @@ l2vpn TEST type vpls
 5 - Run zebra, ospfd and ldpd.
 
 ## Verification - Control Plane
+
+Start all protocols from main ribbon. If everything was configured correctly, the device groups will turn to green indicating that all OSPF and LDP sessions were established successfully:
+
 ![](https://s31.postimg.org/rdmgve3aj/s17.png)
+
+On the DUT, use the "show mpls ldp" commands to make sure that all the neighborships and label mappings are there as expected.
+
+Now, in order to see how much load ldpd can handle, increase the Ixia multipliers until some sessions start to flap. Just be aware that, depending on the hardware you're using (DUT and Ixia), the Ixia chassis can hit 100% of CPU usage before the DUT. In this case, measuring the scaling properties of ldpd is not possible as the testing equipment doesn't have enough processing power.
+
+
 
 ## Verification - Data Plane
