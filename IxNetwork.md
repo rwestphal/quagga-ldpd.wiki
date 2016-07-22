@@ -1,43 +1,74 @@
 ## Introduction
 
-## Setup the Topology
+This page is a step-by-step guide for testing Quagga-ldpd using IxNetwork. The purpose of this test is to push ldpd to its limits and see how well it performs under pressure (hundreds of neighbors and thousands of label mappings).
+
+## Set up the Topology
+
+1 - Create a new IxNetwork test scenario and then click on the "New Topology" button:
 
 ![](https://s32.postimg.org/7f1gl9xpx/image.png)
 
+2 - Click on "Add Chassis" and insert the IP address of your Ixia chassis:
+
 ![](https://s32.postimg.org/tfmefn5rp/image.png)
+
+3 - Select one card (it must be connected to the DUT):
 
 ![](https://s32.postimg.org/i4jqr9ywl/image.png)
 
+4 - Select at least two ports. In our case we'll use four ports:
+
 ![](https://s32.postimg.org/fbqj78yk5/image.png)
 
-![](https://s32.postimg.org/x325lpdyt/s4_2.png)
+5 - Click on the "NextGen" tab, select the "Basic LDP" and "OSPFv2" options and then click on "Finish":
+
+![](https://s31.postimg.org/dkshd34p7/image.png)
+
+6 - This is what you will get:
 
 ![](https://s32.postimg.org/gtbzit3at/image.png)
 
+7 - Hover over the green switch and click on "Add Device Group":
+
 ![](https://s32.postimg.org/agwu8z08l/image.png)
+
+8 - Once again, select the "Basic LDP" and "OSPFv2" options and then click on "Finish". At this point, the test topology should look like this:
 
 ![](https://s32.postimg.org/5wanu1gj9/image.png)
 
+9 - Hover over the "Device Group 1" and click on "Add Network Group":
+
 ![](https://s32.postimg.org/nnma8hvxx/image.png)
+
+10 - Select "IPv4 Prefix Pools" and click on "Finish":
 
 ![](https://s32.postimg.org/ev5bktat1/s9_2.png)
 
-![](https://s32.postimg.org/dhia390xh/s10.png)
+11 - Do the same for "Device Group 2":
 
 ![](https://s32.postimg.org/7ulx5ryet/s11.png)
 
+12 - Now, hover over "Network Group 1" and click on "Add Device Group":
+
 ![](https://s32.postimg.org/4c9x9dxit/s12.png)
+
+13 - Select the "LDP PW/VPLS" option and click on "Finish":
 
 ![](https://s32.postimg.org/4qb98zhmd/s13.png)
 
+14 - The end topology should look like this:
+
 ![](https://s32.postimg.org/3pb0jv0mt/s14.png)
+
+15 - Now rename the device and network groups as indicated below. You can also change the Ixia multipliers to scale the topology according to your needs:
 
 ![](https://s32.postimg.org/s7347r379/s16.png)
 
 ## Configure the DUT
 
-Enable MPLS forwarding:
+1 - Enable IP/MPLS forwarding in the kernel:
 ```
+# sysctl -w net.ipv4.ip_forward=1
 # modprobe mpls-router
 # modprobe mpls-iptunnel
 # echo 100000 > /proc/sys/net/mpls/platform_labels
@@ -47,7 +78,7 @@ Enable MPLS forwarding:
 # echo 1 > /proc/sys/net/mpls/conf/eth5/input
 ```
 
-Set up the interfaces:
+2 - Set up the interfaces:
 ```
 # ifconfig eth2 10.1.0.1/16
 # ifconfig eth3 10.2.0.1/16
@@ -56,7 +87,7 @@ Set up the interfaces:
 # ip -4 addr add 172.16.255.100/32 dev lo
 ```
 
-Edit /etc/quagga/ospfd.conf:
+3 - Edit /etc/quagga/ospfd.conf:
 ```
 router ospf
  network 10.1.0.0/16 area 0.0.0.0
@@ -66,7 +97,7 @@ router ospf
  network 172.16.255.100/32 area 0.0.0.0
 ```
 
-7 - Edit /etc/quagga/ldpd.conf:
+4 - Edit /etc/quagga/ldpd.conf:
 ```
 mpls ldp
  router-id 172.16.255.100
@@ -104,7 +135,6 @@ mpls ldp
   interface eth2
   !
  !
-!
 !
 l2vpn TEST type vpls
  !
@@ -190,6 +220,8 @@ l2vpn TEST type vpls
  !
 !
 ```
+
+5 - Run zebra, ospfd and ldpd.
 
 ## Verification - Control Plane
 ![](https://s31.postimg.org/rdmgve3aj/s17.png)
