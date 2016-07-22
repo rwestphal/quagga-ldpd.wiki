@@ -263,16 +263,12 @@ l2vpn TEST type vpls
 
 5 - Run zebra, ospfd and ldpd.
 
-## Verification - Control Plane
+## Verification
 
 Start all protocols from main ribbon. If everything was configured correctly, the device groups will turn to green indicating that all OSPF and LDP sessions were established successfully:
 
 ![](https://s31.postimg.org/rdmgve3aj/s17.png)
 
-On the DUT, use the "show mpls ldp" commands to make sure that all the neighborships and label mappings are there as expected.
+On the DUT, use the "show mpls ldp" commands to make sure that all the neighborships are up and that the LIB was populated accordingly. It's also possible to use the IxNetwork Traffic Generator to validate the DUT MPLS forwarding plane.
 
 Now, in order to see how much load ldpd can handle, increase the Ixia multipliers until some sessions start to flap. Just be aware that, depending on the hardware you're using (DUT and Ixia), the Ixia chassis can hit 100% of CPU usage before the DUT. In this case, measuring the scaling properties of ldpd is not possible as the testing equipment doesn't have enough processing power.
-
-
-
-## Verification - Data Plane
