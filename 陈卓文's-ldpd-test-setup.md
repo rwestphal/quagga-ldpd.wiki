@@ -1,8 +1,9 @@
 #MPLS LDPD LINUX EXPERIMENT
 
 ##Introduction
-This page is a basic experiment for forwarding packet with mpls tag in Linux. Show you how to config a Linux for support MPLS stack and manage mpls tag through LDPD. And the Linux experimental environment is as following:
+This page is a basic experiment for forwarding packet with mpls tag in Linux. Show you how to config a Linux to support MPLS stack and manage mpls tag through LDPD. And the Linux experimental environment is as following:
 ![](https://github.com/SimonCZW/sendi_lteup/blob/SimonCZW-lteup/QQ%E6%88%AA%E5%9B%BE20160915121113.png)
+
 ##Build a linux environment supporting mpls ,quagga and ldpd
 ###1) upgrade kernel
 >It need linux kernel support mpls stack.Such kernel 4.6
