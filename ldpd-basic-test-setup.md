@@ -42,7 +42,7 @@ All routers have IPv4 addresses and OSPF is used as the IGP. The three routers f
 The three CEs share the same VPLS membership. LDP is used to set up the LSPs among the PEs and to signal the pseudowires. MD5 authentication is used to protect all LDP sessions.
 
 
-![](http://www.inf.ufrgs.br/~rwestphal/files/quagga-ldpd-basic-test-setup.png)
+![](https://s16.postimg.org/wmx240i6d/quagga_ldpd_basic_test_setup.png)
 
 ## Configuration
 
